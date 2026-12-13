@@ -8,5 +8,5 @@ window.AI_OFFICE_CONFIG = {
   GOOGLE_CLIENT_ID: "1021651155753-o3mp8v92lfq11v5t59221okbam57f6sj.apps.googleusercontent.com",
 
   // Render 에 올린 중계 서버 주소 (끝에 / 없이)
-  RELAY_URL: "https://REPLACE_WITH_RELAY_URL.onrender.com",
+  RELAY_URL: "https://ai-office-relay-5qnd.onrender.com",
 };
