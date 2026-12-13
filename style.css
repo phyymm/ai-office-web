@@ -1,6 +1,7 @@
 /* ─────────────────────────────────────────────────────────────
    AI 비서실 — 스타일 (모바일 우선, 390px 대응)
-   사용자 = 오른쪽 노랑 #FEE500 · 피클 AI = 왼쪽 민트 · 메타 뮤즈/카리나 = 왼쪽 연보라
+   사용자 = 오른쪽 노랑 #FEE500 · 피클 · 시트러스 = 왼쪽 시트러스 민트 #C6F6D5
+   메타 뮤즈 · 카리나 = 왼쪽 연보라 #E9D8FD (각 말풍선에 진한 왼쪽 테두리로 구분)
    ───────────────────────────────────────────────────────────── */
 :root {
   --bg: #101114;
@@ -10,10 +11,12 @@
   --text: #eef0f4;
   --muted: #9aa1ad;
   --yellow: #fee500;
-  --mint: #b9f3d9;
-  --mint-ink: #0b2b1d;
-  --lavender: #ddd3ff;
-  --lavender-ink: #221a3f;
+  --mint: #c6f6d5;
+  --mint-ink: #10331f;
+  --mint-edge: #48bb78;
+  --lavender: #e9d8fd;
+  --lavender-ink: #2a1a4d;
+  --lavender-edge: #9f7aea;
   --accent: #7c8cff;
   --radius: 16px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -317,8 +320,8 @@ textarea {
   margin-top: 10px;
   padding: 10px 12px;
   border-radius: 12px;
-  background: rgba(185, 243, 217, 0.09);
-  border: 1px solid rgba(185, 243, 217, 0.18);
+  background: rgba(198, 246, 213, 0.09);
+  border: 1px solid rgba(198, 246, 213, 0.2);
   font-size: 13.5px;
   line-height: 1.55;
   white-space: pre-wrap;
@@ -340,14 +343,24 @@ textarea {
   cursor: pointer;
 }
 .chip.target-muse {
-  background: rgba(221, 211, 255, 0.16);
-  border-color: rgba(221, 211, 255, 0.28);
-  color: #d8ceff;
+  background: rgba(233, 216, 253, 0.16);
+  border-color: rgba(233, 216, 253, 0.3);
+  color: #e3d3ff;
 }
 .chip.target-pickle {
-  background: rgba(185, 243, 217, 0.16);
-  border-color: rgba(185, 243, 217, 0.28);
+  background: rgba(198, 246, 213, 0.16);
+  border-color: rgba(198, 246, 213, 0.3);
   color: var(--mint);
+}
+.chip.from-muse {
+  background: rgba(233, 216, 253, 0.1);
+  border-color: rgba(233, 216, 253, 0.22);
+  color: #d9c9fb;
+}
+.chip.from-pickle {
+  background: rgba(198, 246, 213, 0.1);
+  border-color: rgba(198, 246, 213, 0.22);
+  color: #bdf2d1;
 }
 
 /* ── 에이전트 채팅방 ───────────────────────────────────── */
@@ -421,14 +434,21 @@ textarea {
 .avatar.user {
   background: var(--yellow);
   color: #2a2300;
+  box-shadow: 0 0 0 1px rgba(254, 229, 0, 0.35);
 }
 .avatar.muse {
   background: var(--lavender);
   color: var(--lavender-ink);
+  box-shadow: 0 0 0 1px var(--lavender-edge);
 }
 .avatar.pickle {
   background: var(--mint);
   color: var(--mint-ink);
+  box-shadow: 0 0 0 1px var(--mint-edge);
+}
+.avatar.relay {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text);
 }
 
 .msg-body {
@@ -447,6 +467,21 @@ textarea {
   gap: 6px;
   margin: 0 2px 4px;
   font-size: 11px;
+  color: var(--muted);
+}
+.meta .name {
+  font-weight: 700;
+}
+.meta .name-pickle {
+  color: #a9f0c8;
+}
+.meta .name-muse {
+  color: #d3c2ff;
+}
+.meta .name-user {
+  color: #f4e7a6;
+}
+.meta .name-relay {
   color: var(--muted);
 }
 .turn-badge {
@@ -471,13 +506,15 @@ textarea {
   border-bottom-right-radius: 5px;
 }
 .msg.muse .bubble {
-  background: #e7e0ff;
+  background: var(--lavender);
   color: var(--lavender-ink);
+  border-left: 3px solid var(--lavender-edge);
   border-bottom-left-radius: 5px;
 }
 .msg.pickle .bubble {
   background: var(--mint);
   color: var(--mint-ink);
+  border-left: 3px solid var(--mint-edge);
   border-bottom-left-radius: 5px;
 }
 

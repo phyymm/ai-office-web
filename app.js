@@ -27,7 +27,7 @@
     token: sessionStorage.getItem(KEYS.token) || "",
     email: sessionStorage.getItem(KEYS.email) || "",
     mode: sessionStorage.getItem(KEYS.mode) === "meeting" ? "meeting" : "single",
-    turns: [4, 6, 8].includes(Number(sessionStorage.getItem(KEYS.turns)))
+    turns: [4, 6, 8, 10, 20].includes(Number(sessionStorage.getItem(KEYS.turns)))
       ? Number(sessionStorage.getItem(KEYS.turns))
       : 4,
     tab: "office",
@@ -140,8 +140,22 @@
   function speakerOf(source) {
     return source === "pickle" ? "pickle" : "muse";
   }
-  const NAMES = { pickle: "피클 AI", muse: "메타 뮤즈 · 카리나", user: "나" };
-  const AVATARS = { pickle: "피클", muse: "뮤즈", user: "나" };
+
+  // 보낸 사람(author): 서버가 항목마다 저장한다. 없거나 모르는 값이면 나(ymm).
+  function senderOf(item) {
+    const author = String(item.author || "").toLowerCase();
+    if (author === "pickle" || author === "muse") return author;
+    if (author === "relay") return "relay";
+    return "user";
+  }
+
+  const NAMES = {
+    pickle: "피클 · 시트러스",
+    muse: "메타 뮤즈 · 카리나",
+    user: "나 · ymm",
+    relay: "중계",
+  };
+  const AVATARS = { pickle: "피클", muse: "뮤즈", user: "나", relay: "중계" };
 
   /* ── 로그인 ─────────────────────────────────────────────── */
 
@@ -318,6 +332,14 @@
     const head = document.createElement("div");
     head.className = "note-head";
 
+    const from = senderOf(item);
+    if (from !== "user") {
+      const fromChip = document.createElement("span");
+      fromChip.className = `chip from-${from}`;
+      fromChip.textContent = `보낸 사람 · ${NAMES[from]}`;
+      head.appendChild(fromChip);
+    }
+
     const chip = document.createElement("span");
     const target = speakerOf(item.source);
     chip.className = `chip target-${target}`;
@@ -365,11 +387,14 @@
         body: {
           message: text,
           source: target === "pickle" ? "pickle" : "web",
+          author: "user",
           meeting_turns: 1,
         },
       });
       box.value = "";
-      toast(target === "pickle" ? "피클 AI에게 전달했어요." : "메타 뮤즈에게 전달했어요.");
+      toast(
+        target === "pickle" ? "피클 · 시트러스에게 전달했어요." : "메타 뮤즈 · 카리나에게 전달했어요."
+      );
       await pollOffice();
     } catch (error) {
       toast(error.message);
@@ -409,7 +434,7 @@
     }
 
     state.roomItems.forEach((item) => {
-      const isRelayTurn = Number(item.turn_index) >= 2;
+      const isRelayTurn = Number(item.turn_index) >= 2 || senderOf(item) === "relay";
       if (isRelayTurn) {
         feed.appendChild(relayBadge(item));
       } else {
@@ -427,11 +452,12 @@
     state.firstRoomRender = false;
   }
 
-  function metaRow(item, { mine = false } = {}) {
+  function metaRow(item, kind) {
     const meta = document.createElement("div");
     meta.className = "meta";
     const name = document.createElement("span");
-    name.textContent = mine ? NAMES.user : NAMES[speakerOf(item.source)];
+    name.className = `name name-${kind}`;
+    name.textContent = NAMES[kind] || NAMES.user;
     meta.appendChild(name);
     if (Number(item.max_turns) > 1) {
       const badge = document.createElement("span");
@@ -455,9 +481,11 @@
   }
 
   function turnBubble(item) {
-    // 1턴 = 사용자가 보낸 것 (노란 말풍선, 오른쪽). 머리말은 떼고 주제만.
-    const { wrap, body } = messageShell("user");
-    body.appendChild(metaRow(item, { mine: true }));
+    // 1턴·일반 메시지 = 보낸 사람(author)의 말풍선. 머리말은 떼고 본문만.
+    // author "pickle" → 왼쪽 민트, "muse" → 왼쪽 연보라, 그 외(없음 포함) → 오른쪽 노랑.
+    const kind = senderOf(item);
+    const { wrap, body } = messageShell(kind);
+    body.appendChild(metaRow(item, kind));
     const bubble = document.createElement("div");
     bubble.className = "bubble";
     bubble.textContent = stripTurnHeader(item.message);
@@ -466,18 +494,20 @@
   }
 
   function relayBadge(item) {
-    // 2턴 이후 중계문은 말풍선 대신 가운데 한 줄 배지로 접는다.
+    // 2턴 이후 중계문(시스템이 중계하는 턴)은 말풍선 대신 가운데 한 줄 배지로 접는다.
     const badge = document.createElement("div");
     badge.className = "relay-badge";
     const target = NAMES[speakerOf(item.source)];
-    badge.textContent = `🤝 회의 ${item.turn_index}/${item.max_turns} · ${target}에게 전달 중`;
+    const label = Number(item.max_turns) > 1 ? `회의 ${item.turn_index}/${item.max_turns}` : "중계";
+    badge.textContent = `🤝 ${label} · ${target}에게 전달`;
     return badge;
   }
 
   function answerBubble(item) {
+    // 답변 = 답한 쪽(source)의 말풍선. pickle → 민트, 그 외(web·agent-room) → 연보라.
     const kind = speakerOf(item.source);
     const { wrap, body } = messageShell(kind);
-    body.appendChild(metaRow(item));
+    body.appendChild(metaRow(item, kind));
     const bubble = document.createElement("div");
     bubble.className = "bubble";
     bubble.textContent = String(item.reply || "");
@@ -488,7 +518,7 @@
   function waitingBubble(item) {
     const kind = speakerOf(item.source);
     const { wrap, body } = messageShell(kind);
-    body.appendChild(metaRow(item));
+    body.appendChild(metaRow(item, kind));
     const bubble = document.createElement("div");
     bubble.className = "bubble waiting";
     bubble.textContent =
@@ -540,6 +570,7 @@
         body: {
           message: text,
           source: "agent-room",
+          author: "user",
           meeting_turns: state.mode === "meeting" ? state.turns : 1,
         },
       });
@@ -588,7 +619,7 @@
   }
 
   function setTurns(turns) {
-    state.turns = [4, 6, 8].includes(Number(turns)) ? Number(turns) : 4;
+    state.turns = [4, 6, 8, 10, 20].includes(Number(turns)) ? Number(turns) : 4;
     sessionStorage.setItem(KEYS.turns, String(state.turns));
     applyMode();
     if (state.mode === "meeting") {
